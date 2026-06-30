@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Solidária</title>
+<base target="_top">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --azul:#1A3A6B;--azul-m:#2855A0;--azul-c:#4A80D4;--azul-bg:#EBF2FB;
+  --ouro:#C9A84C;--ouro-c:#FDF6E3;--ouro-d:#A07A20;
+  --ceu:#F7FAFF;--cinza-1:#F5F7FA;--cinza-2:#E4EAF3;--cinza-3:#94A3B8;
+  --texto:#1E2D4A;--texto-m:#4A5F80;
+  --verm:#C0392B;--verm-c:#FEF2F2;
+  --sombra:0 1px 3px rgba(0,0,0,0.07),0 4px 16px rgba(26,58,107,0.07);
+  --r:12px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#F0F4FA;color:var(--texto)}
+
+/* ── TOPBAR ── */
+.topbar{background:#fff;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 14px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--cinza-2)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--azul),var(--azul-m));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:0.85rem;font-weight:700;line-height:1.2}
+.brand p{font-size:0.68rem;color:var(--cinza-3)}
+.topbar-nav{display:none}
+.nav-btn{padding:7px 14px;border:none;border-radius:8px;background:transparent;color:var(--texto-m);font-size:0.82rem;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer}
+.nav-btn.ativo{background:var(--azul-bg);color:var(--azul-m);font-weight:600}
+
+/* ── STATUS ── */
+.status-bar{background:var(--azul-bg);border-bottom:1px solid #C8DEFF;padding:6px 14px;display:flex;align-items:center;gap:8px;font-size:0.7rem;color:var(--azul-m)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--cinza-3);flex-shrink:0}
+.dot.ok{background:#22c55e}.dot.err{background:var(--verm)}.dot.load{background:var(--ouro);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-reload{margin-left:auto;padding:3px 10px;border:1.5px solid var(--azul-c);border-radius:6px;background:transparent;color:var(--azul-m);font-size:0.7rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer}
+
+/* ── LAYOUT ── */
+.container{padding:14px 12px 90px;max-width:1080px;margin:0 auto}
+.secao{display:none}.secao.ativa{display:block}
+
+/* ── CARDS ── */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.card{background:#fff;border-radius:var(--r);padding:13px 12px;box-shadow:var(--sombra);border:1px solid var(--cinza-2);position:relative;overflow:hidden}
+.card-s{position:absolute;left:0;top:0;bottom:0;width:4px}
+.card.az .card-s{background:var(--azul-c)}.card.ou .card-s{background:var(--ouro)}.card.ve .card-s{background:var(--verm)}.card.ce .card-s{background:#60a5fa}
+.card-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.card.az .card-ico{background:var(--azul-bg)}.card.ou .card-ico{background:var(--ouro-c)}.card.ve .card-ico{background:var(--verm-c)}.card.ce .card-ico{background:#EFF6FF}
+.card-lbl{font-size:0.6rem;font-weight:700;color:var(--cinza-3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.card-val{font-size:1.1rem;font-weight:700}
+.card-val.az{color:var(--azul-m)}.card-val.ve{color:var(--verm)}.card-val.ou{color:var(--ouro-d)}.card-val.ce{color:#3b82f6}
+.card-sub{font-size:0.62rem;color:var(--cinza-3);margin-top:3px}
+
+/* ── SEÇÃO TÍTULO ── */
+.stitle{font-size:0.75rem;font-weight:700;color:var(--texto-m);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--cinza-2)}
+
+/* ── TABELA ── */
+.twrap{background:#fff;border:1px solid var(--cinza-2);border-radius:var(--r);box-shadow:var(--sombra);overflow-x:auto;margin-bottom:16px;-webkit-overflow-scrolling:touch}
+.thead{padding:12px 14px;border-bottom:1px solid var(--cinza-2);display:flex;align-items:center;justify-content:space-between}
+.thead h3{font-size:0.84rem;font-weight:600}
+table{width:100%;border-collapse:collapse;min-width:340px}
+th{text-align:left;padding:7px 10px;background:var(--cinza-1);font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--cinza-3);border-bottom:1px solid var(--cinza-2)}
+td{padding:8px 10px;border-bottom:1px solid var(--cinza-1);font-size:0.8rem;color:var(--texto)}
+tr:last-child td{border-bottom:none}
+.vazio{text-align:center;padding:28px;color:var(--cinza-3);font-size:0.82rem}
+.tag{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:0.62rem;font-weight:700}
+.tag-d{background:#EFF6FF;color:#1d4ed8}.tag-e{background:var(--verm-c);color:var(--verm)}
+
+/* ── FILTROS ── */
+.fbar{background:#fff;border:1px solid var(--cinza-2);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;box-shadow:var(--sombra)}
+.fsel{border:1.5px solid var(--cinza-2);border-radius:var(--rs);padding:9px 10px;font-size:0.9rem;font-family:'Inter',sans-serif;color:var(--texto);background:var(--ceu);outline:none;width:100%}
+
+/* ── FORM ── */
+.fcard{background:#fff;border:1px solid var(--cinza-2);border-radius:var(--r);padding:14px;box-shadow:var(--sombra);margin-bottom:14px}
+.fcard h3{font-size:0.85rem;font-weight:700;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid var(--cinza-2)}
+.ttoggle{display:flex;gap:5px;margin-bottom:13px;background:var(--cinza-1);padding:4px;border-radius:10px}
+.tbtn{flex:1;padding:10px 6px;border:none;border-radius:8px;background:transparent;cursor:pointer;font-size:0.82rem;font-family:'Inter',sans-serif;font-weight:500;color:var(--texto-m);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.tbtn.ad{background:#fff;color:var(--azul-m);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tbtn.ae{background:#fff;color:var(--verm);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fg label{font-size:0.68rem;font-weight:600;color:var(--texto-m);text-transform:uppercase;letter-spacing:.06em}
+.fi{border:1.5px solid var(--cinza-2);border-radius:var(--rs);padding:11px 12px;font-size:16px;font-family:'Inter',sans-serif;background:var(--ceu);color:var(--texto);outline:none;width:100%}
+.fi:focus{border-color:var(--azul-c);background:#fff}
+.frow{display:flex;gap:10px}
+.frow .fg{flex:1}
+.badd{width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:0.9rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.badd.bd{background:var(--azul-m);color:#fff}.badd.be{background:var(--verm);color:#fff}
+.badd:disabled{opacity:.6;cursor:not-allowed}
+.bdel{background:none;border:none;color:var(--cinza-3);cursor:pointer;padding:3px 6px;border-radius:4px;line-height:1}
+.bdel:hover{color:var(--verm);background:var(--verm-c)}
+
+/* ── GRÁFICO ── */
+.gbar{padding:6px 0}
+.gitem{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:0.76rem}
+.glbl{width:75px;color:var(--texto-m);font-weight:500;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.gtrack{flex:1;height:7px;background:var(--cinza-2);border-radius:4px;overflow:hidden}
+.gfill{height:100%;border-radius:4px;transition:width .5s}
+.gval{width:70px;font-weight:600;font-size:0.73rem;flex-shrink:0}
+
+/* ── MENSALISTAS ── */
+.mgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:20px}
+.mcard{background:#fff;border:1px solid var(--cinza-2);border-radius:var(--r);padding:14px;box-shadow:var(--sombra);border-left:3px solid var(--azul-c)}
+.mcard.irr{border-left-color:var(--ouro)}
+.mnome{font-weight:600;font-size:0.9rem;margin-bottom:2px}
+.minfo{font-size:0.72rem;color:var(--cinza-3);margin-bottom:10px}
+.mgrades{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.mbtn{aspect-ratio:1;border:1.5px solid var(--cinza-2);border-radius:6px;background:var(--ceu);font-size:0.58rem;font-weight:700;font-family:'Inter',sans-serif;color:var(--cinza-3);cursor:pointer;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.mbtn.pg{background:var(--azul-m);border-color:var(--azul-m);color:#fff}
+.mcard.irr .mbtn.pg{background:var(--ouro-d);border-color:var(--ouro-d)}
+.mtotal{font-size:0.74rem;color:var(--azul-m);font-weight:600;margin-top:8px}
+.mcard.irr .mtotal{color:var(--ouro-d)}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--cinza-2);z-index:200;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 10px;border:none;background:transparent;color:var(--cinza-3);font-family:'Inter',sans-serif;font-size:0.56rem;font-weight:600;cursor:pointer;gap:3px;text-transform:uppercase}
+.bnav-btn.ativo{color:var(--azul-m)}
+
+/* ── TOAST / LOADING ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--texto);color:#fff;padding:9px 18px;border-radius:30px;font-size:0.8rem;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+.lovl{position:fixed;inset:0;background:rgba(255,255,255,.85);display:none;align-items:center;justify-content:center;z-index:500;flex-direction:column;gap:12px}
+.lovl.show{display:flex}
+.spin{width:34px;height:34px;border:3px solid var(--cinza-2);border-top-color:var(--azul-m);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.spin-txt{font-size:0.84rem;color:var(--texto-m);font-weight:500}
+
+/* ── DESKTOP ── */
+@media(min-width:769px){
+  .topbar{height:64px;padding:0 28px}
+  .brand-icon{width:38px;height:38px}
+  .brand h1{font-size:0.95rem}
+  .brand p{display:block}
+  .topbar-nav{display:flex;gap:2px}
+  .bnav{display:none}
+  .container{padding:24px 20px 60px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+  .card{padding:18px 18px 16px}
+  .card-ico{width:34px;height:34px;margin-bottom:10px}
+  .card-lbl{font-size:0.68rem}
+  .card-val{font-size:1.45rem}
+  .card-sub{font-size:0.7rem}
+  .fbar{flex-direction:row;align-items:center;padding:12px 18px}
+  .fsel{width:auto;font-size:0.85rem;padding:7px 10px}
+  .fbar-sep{flex:1}
+  .twrap{overflow:visible}
+  table{min-width:unset}
+  th{padding:9px 14px;font-size:0.66rem}
+  td{padding:9px 14px;font-size:0.84rem}
+  .fcard{padding:20px 22px}
+  .fg{margin-bottom:0}
+  .fi{font-size:0.9rem;padding:9px 12px}
+  .frow{gap:12px;margin-bottom:12px}
+  .badd{padding:11px;font-size:0.9rem;margin-top:0}
+  .mgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .toast{bottom:28px}
+  .status-bar{padding:7px 28px;font-size:0.74rem}
+  .glbl{width:110px}.gval{width:90px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M3 9.5L12 3L21 9.5V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9.5Z" fill="white" fill-opacity="0.9"/>
+        <path d="M12 7C13.1 7 14 7.9 14 9C14 10.1 13.1 11 12 11C10.9 11 10 10.1 10 9C10 7.9 10.9 7 12 7Z" fill="#C9A84C"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Nossa Senhora das Graças</h1>
+      <p>Casa Solidária · Caderno de Caixa</p>
+    </div>
+  </div>
+  <div class="topbar-nav">
+    <button class="nav-btn ativo" onclick="ir('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="ir('mensal')">Mês Atual</button>
+    <button class="nav-btn" onclick="ir('lancamentos')">Lançamentos</button>
+    <button class="nav-btn" onclick="ir('mensalistas')">Mensalistas</button>
+  </div>
+</div>
+
+<div class="status-bar">
+  <div class="dot load" id="dot"></div>
+  <span id="stxt">Carregando...</span>
+  <button class="btn-reload" onclick="load()">↺ Atualizar</button>
+</div>
+
+<div class="lovl" id="lovl"><div class="spin"></div><div class="spin-txt" id="ltxt">Carregando...</div></div>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div class="secao ativa" id="sec-dashboard">
+  <div class="fbar">
+    <select class="fsel" id="fano-dash" onchange="rDash()"><option value="todos">Todos os anos</option></select>
+    <div class="fbar-sep"></div>
+  </div>
+  <div class="cards">
+    <div class="card az"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 11l2 2 4-4" stroke="#2855A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="8" stroke="#2855A0" stroke-width="1.5" fill="none" opacity=".4"/></svg></div><div class="card-lbl">Total Doações</div><div class="card-val az" id="d-don">R$ 0,00</div><div class="card-sub" id="d-don-s">0 reg.</div></div>
+    <div class="card ve"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4l-8 14h16L12 4z" stroke="#C0392B" stroke-width="1.6" fill="none"/><path d="M12 10v4M12 16v.4" stroke="#C0392B" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="card-lbl">Total Despesas</div><div class="card-val ve" id="d-desp">R$ 0,00</div><div class="card-sub" id="d-desp-s">0 reg.</div></div>
+    <div class="card ou"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="2" stroke="#A07A20" stroke-width="1.5" fill="none"/><circle cx="12" cy="13" r="3" stroke="#A07A20" stroke-width="1.5" fill="none"/><path d="M2 9h20" stroke="#A07A20" stroke-width="1.5"/></svg></div><div class="card-lbl">Saldo</div><div class="card-val ou" id="d-saldo">R$ 0,00</div><div class="card-sub" id="d-saldo-s">—</div></div>
+    <div class="card ce"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="#3b82f6" stroke-width="1.5" fill="none"/><circle cx="15" cy="7" r="3" stroke="#3b82f6" stroke-width="1.5" fill="none"/><path d="M3 18c0-3 2.7-5 6-5M21 18c0-3-2.7-5-6-5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="card-lbl">Mensalistas</div><div class="card-val ce" id="d-mens">0</div><div class="card-sub">cadastrados</div></div>
+  </div>
+  <div class="stitle">Top Doadores</div>
+  <div class="twrap"><div style="padding:14px 16px" id="grafico"><div class="vazio">Sem dados.</div></div></div>
+  <div class="stitle">Resumo por Mês</div>
+  <div class="twrap"><table><thead><tr><th>Mês/Ano</th><th>Doações</th><th>Despesas</th><th>Saldo</th></tr></thead><tbody id="tb-resumo"><tr><td colspan="4" class="vazio">Sem dados.</td></tr></tbody></table></div>
+</div>
+
+<!-- MÊS ATUAL -->
+<div class="secao" id="sec-mensal">
+  <div class="fbar">
+    <select class="fsel" id="fmes-m" onchange="rMensal()"><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
+    <select class="fsel" id="fano-m" onchange="rMensal()"></select>
+  </div>
+  <div class="cards">
+    <div class="card az"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 11l2 2 4-4" stroke="#2855A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="8" stroke="#2855A0" stroke-width="1.5" fill="none" opacity=".4"/></svg></div><div class="card-lbl">Doações</div><div class="card-val az" id="m-don">R$ 0,00</div><div class="card-sub" id="m-don-s">0 reg.</div></div>
+    <div class="card ve"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4l-8 14h16L12 4z" stroke="#C0392B" stroke-width="1.6" fill="none"/><path d="M12 10v4M12 16v.4" stroke="#C0392B" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="card-lbl">Despesas</div><div class="card-val ve" id="m-desp">R$ 0,00</div><div class="card-sub" id="m-desp-s">0 reg.</div></div>
+    <div class="card ou"><div class="card-s"></div><div class="card-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="2" stroke="#A07A20" stroke-width="1.5" fill="none"/><circle cx="12" cy="13" r="3" stroke="#A07A20" stroke-width="1.5" fill="none"/><path d="M2 9h20" stroke="#A07A20" stroke-width="1.5"/></svg></div><div class="card-lbl">Saldo</div><div class="card-val ou" id="m-saldo">R$ 0,00</div></div>
+  </div>
+  <div class="stitle">Doações</div>
+  <div class="twrap"><div class="thead"><h3 id="t-don-h">Doações</h3></div><table><thead><tr><th>Nome</th><th>Valor</th><th>Tipo</th><th>Obs.</th></tr></thead><tbody id="tb-don"><tr><td colspan="4" class="vazio">Sem dados.</td></tr></tbody></table></div>
+  <div class="stitle">Despesas</div>
+  <div class="twrap"><div class="thead"><h3 id="t-desp-h">Despesas</h3></div><table><thead><tr><th>Descrição</th><th>Valor</th><th>Obs.</th></tr></thead><tbody id="tb-desp"><tr><td colspan="3" class="vazio">Sem dados.</td></tr></tbody></table></div>
+</div>
+
+<!-- LANÇAMENTOS -->
+<div class="secao" id="sec-lancamentos">
+  <div class="fcard">
+    <h3>Novo Lançamento</h3>
+    <div class="ttoggle">
+      <button class="tbtn ad" id="tbtn-d" onclick="setTipo('doacao')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M8 11l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>Doação
+      </button>
+      <button class="tbtn" id="tbtn-e" onclick="setTipo('despesa')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 4l-8 14h16L12 4z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 10v4M12 16v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Despesa
+      </button>
+    </div>
+    <div class="fg"><label id="lbl-nome">Nome do Doador</label><input class="fi" id="f-nome" autocomplete="off" placeholder="Digite o nome..."></div>
+    <div class="frow">
+      <div class="fg"><label>Mês/Ano</label><input class="fi" id="f-mesano" type="month"></div>
+      <div class="fg"><label>Valor (R$)</label><input class="fi" id="f-valor" type="number" min="0" step="0.01" placeholder="0,00"></div>
+    </div>
+    <div class="fg"><label>Observação</label><input class="fi" id="f-obs" placeholder="Opcional..."></div>
+    <button class="badd bd" id="btn-add" onclick="lancar()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Adicionar Doação
+    </button>
+  </div>
+  <div class="fbar">
+    <select class="fsel" id="fmes-l" onchange="rLanc()"><option value="todos">Todos os meses</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
+    <select class="fsel" id="fano-l" onchange="rLanc()"><option value="todos">Todos os anos</option></select>
+    <select class="fsel" id="ftipo-l" onchange="rLanc()"><option value="todos">Todos os tipos</option><option value="doacao">Doações</option><option value="despesa">Despesas</option></select>
+  </div>
+  <div class="twrap">
+    <div class="thead"><h3>Lançamentos</h3><span id="cnt-l" style="font-size:.74rem;color:var(--cinza-3)"></span></div>
+    <table><thead><tr><th>Mês/Ano</th><th>Tipo</th><th>Nome/Descrição</th><th>Valor</th><th></th></tr></thead>
+    <tbody id="tb-lanc"><tr><td colspan="5" class="vazio">Sem lançamentos.</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- MENSALISTAS -->
+<div class="secao" id="sec-mensalistas">
+  <div class="fcard">
+    <h3>Cadastrar Mensalista</h3>
+    <div class="fg"><label>Nome</label><input class="fi" id="m-nome" placeholder="Nome do doador..."></div>
+    <div class="frow">
+      <div class="fg"><label>Tipo</label><select class="fi" id="m-tipo"><option value="F">Fixo</option><option value="I">Irregular</option></select></div>
+      <div class="fg"><label>Valor/Mês</label><input class="fi" id="m-valor" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div class="fg"><label>Ano</label><input class="fi" id="m-ano" type="number" min="2020" max="2099"></div>
+    </div>
+    <button class="badd bd" onclick="addMens()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Cadastrar Mensalista
+    </button>
+  </div>
+  <div class="fbar">
+    <select class="fsel" id="fano-mens" onchange="rMens()"></select>
+  </div>
+  <div class="mgrid" id="grid-mens">
+    <div class="twrap" style="grid-column:1/-1"><div class="vazio">Nenhum mensalista.</div></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="bnav-btn ativo" id="bn-dashboard" onclick="ir('dashboard')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+    Dashboard
+  </button>
+  <button class="bnav-btn" id="bn-mensal" onclick="ir('mensal')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8 2v4M16 2v4M3 9h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    Mês Atual
+  </button>
+  <button class="bnav-btn" id="bn-lancamentos" onclick="ir('lancamentos')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".4"/></svg>
+    Lançamentos
+  </button>
+  <button class="bnav-btn" id="bn-mensalistas" onclick="ir('mensalistas')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="15" cy="7" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M3 19c0-3.3 2.7-6 6-6M21 19c0-3.3-2.7-6-6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Mensalistas
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+
+const ML = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+let tipo = 'doacao';
+let DB = { lancamentos:[], mensalistas:[], mesesPagos:[] };
+
+// ── UTILITÁRIOS ───────────────────────────────────────────────────────────────
+const fmt = v => 'R$ '+(v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fmtM = m => { if(!m)return '-'; const[a,ms]=m.split('-'); return `${ML[parseInt(ms)-1]}/${a}`; };
+const mesAtual = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; };
+
+function toast(msg, cor) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.background = cor||'var(--texto)';
+  el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800);
+}
+function setStatus(t, txt) {
+  document.getElementById('dot').className='dot '+t;
+  document.getElementById('stxt').textContent=txt;
+}
+function showLoad(s,txt='Carregando...') {
+  document.getElementById('ltxt').textContent=txt;
+  document.getElementById('lovl').classList.toggle('show',s);
+}
+
+// ── API ───────────────────────────────────────────────────────────────────────
+function apiGet(action) {
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[action]();
+  });
+}
+function apiPost(action, params) {
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[action](params);
+  });
+}
+
+// ── CARREGAR ──────────────────────────────────────────────────────────────────
+async function load() {
+  setStatus('load','Carregando...');
+  showLoad(true);
+  try {
+    const [rL,rM,rP] = await Promise.all([
+      apiGet('getLancamentos'),
+      apiGet('getMensalistas'),
+      apiGet('getMesesPagos')
+    ]);
+    DB.lancamentos  = (rL.dados||[]).map(l=>({...l,valor:parseFloat(l.valor)||0}));
+    DB.mensalistas  = (rM.dados||[]).map(m=>({...m,valor:parseFloat(m.valor)||0,ano:parseInt(m.ano)}));
+    DB.mesesPagos   = (rP.dados||[]).map(p=>({mensalistaId:String(p.mensalistaId),mesIdx:parseInt(p.mesIdx)}));
+    setStatus('ok',`Conectado · ${DB.lancamentos.length} lançamentos · ${new Date().toLocaleTimeString('pt-BR')}`);
+    popularFiltros(); renderAll();
+  } catch(e) {
+    setStatus('err','Erro ao carregar — verifique a conexão');
+    toast('Erro ao carregar dados.','var(--verm)');
+  } finally { showLoad(false); }
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const mesesMens = id => DB.mesesPagos.filter(p=>String(p.mensalistaId)===String(id)).map(p=>p.mesIdx);
+function getLancComMens() {
+  const r = [...DB.lancamentos];
+  DB.mensalistas.forEach(m => {
+    mesesMens(m.id).forEach(i => {
+      r.push({id:`v-${m.id}-${i}`,tipo:'doacao',nome:m.nome,
+        mesano:`${m.ano}-${String(i+1).padStart(2,'0')}`,
+        valor:m.tipo==='F'?(m.valor||0):0,obs:'Mensalista',_v:true});
+    });
+  });
+  return r;
+}
+
+// ── NAVEGAÇÃO ─────────────────────────────────────────────────────────────────
+function ir(id) {
+  document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));
+  document.querySelectorAll('.nav-btn,.bnav-btn').forEach(b=>b.classList.remove('ativo'));
+  document.getElementById('sec-'+id).classList.add('ativa');
+  const tb = document.querySelector(`.topbar-nav .nav-btn[onclick*="${id}"]`);
+  if(tb) tb.classList.add('ativo');
+  const bb = document.getElementById('bn-'+id);
+  if(bb) bb.classList.add('ativo');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='dashboard')   rDash();
+  if(id==='mensal')      rMensal();
+  if(id==='lancamentos') rLanc();
+  if(id==='mensalistas') rMens();
+}
+
+// ── FORM LANÇAMENTO ───────────────────────────────────────────────────────────
+function setTipo(t) {
+  tipo = t;
+  document.getElementById('tbtn-d').className='tbtn'+(t==='doacao'?' ad':'');
+  document.getElementById('tbtn-e').className='tbtn'+(t==='despesa'?' ae':'');
+  const btn = document.getElementById('btn-add');
+  btn.className='badd '+(t==='doacao'?'bd':'be');
+  btn.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> ${t==='doacao'?'Adicionar Doação':'Adicionar Despesa'}`;
+  document.getElementById('lbl-nome').textContent = t==='doacao'?'Nome do Doador':'Descrição';
+  document.getElementById('f-nome').placeholder   = t==='doacao'?'Nome do doador...':'Descrição da despesa...';
+}
+
+document.getElementById('f-mesano').value = mesAtual();
+
+async function lancar() {
+  const nome   = document.getElementById('f-nome').value.trim();
+  const mesano = document.getElementById('f-mesano').value;
+  const valor  = parseFloat(document.getElementById('f-valor').value);
+  const obs    = document.getElementById('f-obs').value.trim();
+  if(!nome)      { toast('Informe o nome.','var(--verm)'); return; }
+  if(!mesano)    { toast('Informe o mês/ano.','var(--verm)'); return; }
+  if(!valor||valor<=0){ toast('Informe um valor válido.','var(--verm)'); return; }
+  const btn = document.getElementById('btn-add');
+  btn.disabled = true; showLoad(true,'Salvando...');
+  try {
+    const res = await apiPost('addLancamento', { tipo, nome, mesano, valor, obs });
+    if(!res.ok){ toast(res.erro,'var(--verm)'); return; }
+    ['f-nome','f-valor','f-obs'].forEach(id=>{ document.getElementById(id).value=''; });
+    await load(); toast('Lançamento adicionado ✓');
+  } catch(e){ toast('Erro ao salvar.','var(--verm)'); }
+  finally { btn.disabled=false; showLoad(false); }
+}
+
+async function remover(id) {
+  if(!confirm('Remover este lançamento?')) return;
+  showLoad(true,'Removendo...');
+  try { await apiPost('delLancamento',{id:String(id)}); await load(); toast('Removido.'); }
+  catch(e){ toast('Erro.','var(--verm)'); }
+  finally { showLoad(false); }
+}
+
+// ── MENSALISTAS ───────────────────────────────────────────────────────────────
+async function addMens() {
+  const nome  = document.getElementById('m-nome').value.trim();
+  const tipo  = document.getElementById('m-tipo').value;
+  const valor = parseFloat(document.getElementById('m-valor').value)||0;
+  const ano   = parseInt(document.getElementById('m-ano').value);
+  if(!nome){ toast('Informe o nome.','var(--verm)'); return; }
+  if(!ano)  { toast('Informe o ano.','var(--verm)'); return; }
+  showLoad(true,'Cadastrando...');
+  try {
+    const res = await apiPost('addMensalista',{nome,tipo,valor,ano});
+    if(!res.ok){ toast(res.erro,'var(--verm)'); return; }
+    document.getElementById('m-nome').value='';
+    document.getElementById('m-valor').value='';
+    await load(); toast('Mensalista cadastrado ✓');
+  } catch(e){ toast('Erro.','var(--verm)'); }
+  finally { showLoad(false); }
+}
+
+async function delMens(id) {
+  if(!confirm('Remover mensalista?')) return;
+  showLoad(true,'Removendo...');
+  try { await apiPost('delMensalista',{id:String(id)}); await load(); toast('Removido.'); }
+  catch(e){ toast('Erro.','var(--verm)'); }
+  finally { showLoad(false); }
+}
+
+async function toggleMes(id, mesIdx) {
+  try { await apiPost('toggleMes',{id:String(id),mesIdx:parseInt(mesIdx)}); await load(); }
+  catch(e){ toast('Erro.','var(--verm)'); }
+}
+
+// ── FILTROS ───────────────────────────────────────────────────────────────────
+function popularFiltros() {
+  const anos = [...new Set([
+    ...DB.lancamentos.map(l=>l.mesano?.split('-')[0]),
+    ...DB.mensalistas.map(m=>String(m.ano))
+  ].filter(Boolean))].sort().reverse();
+  if(!anos.length) anos.push(String(new Date().getFullYear()));
+
+  ['fano-dash','fano-l','fano-m','fano-mens'].forEach(id => {
+    const sel = document.getElementById(id); if(!sel) return;
+    const temTodos = sel.querySelector('option[value="todos"]');
+    const label = temTodos?.textContent||'Todos';
+    sel.innerHTML='';
+    if(temTodos){ const o=document.createElement('option'); o.value='todos'; o.textContent=label; sel.appendChild(o); }
+    anos.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; sel.appendChild(o); });
+    if(!temTodos && anos.length) sel.value=anos[0];
+  });
+  const d = new Date();
+  document.getElementById('fmes-m').value = String(d.getMonth()+1).padStart(2,'0');
+  document.getElementById('m-ano').value  = d.getFullYear();
+}
+
+// ── RENDERS ───────────────────────────────────────────────────────────────────
+function rDash() {
+  const ano = document.getElementById('fano-dash')?.value||'todos';
+  const todos = getLancComMens();
+  const lanc = todos.filter(l=>ano==='todos'||l.mesano?.startsWith(ano));
+  const don  = lanc.filter(l=>l.tipo==='doacao').reduce((s,l)=>s+l.valor,0);
+  const desp = lanc.filter(l=>l.tipo==='despesa').reduce((s,l)=>s+l.valor,0);
+  const saldo= don-desp;
+  document.getElementById('d-don').textContent    = fmt(don);
+  document.getElementById('d-desp').textContent   = fmt(desp);
+  document.getElementById('d-saldo').textContent  = fmt(saldo);
+  document.getElementById('d-saldo').style.color  = saldo>=0?'var(--azul-m)':'var(--verm)';
+  document.getElementById('d-don-s').textContent  = DB.lancamentos.filter(l=>(ano==='todos'||l.mesano?.startsWith(ano))&&l.tipo==='doacao').length+' reg.';
+  document.getElementById('d-desp-s').textContent = DB.lancamentos.filter(l=>(ano==='todos'||l.mesano?.startsWith(ano))&&l.tipo==='despesa').length+' reg.';
+  document.getElementById('d-saldo-s').textContent= saldo>=0?'positivo':'negativo';
+  document.getElementById('d-mens').textContent   = DB.mensalistas.length;
+
+  const mapa={};
+  lanc.filter(l=>l.tipo==='doacao').forEach(l=>{ mapa[l.nome]=(mapa[l.nome]||0)+l.valor; });
+  const top = Object.entries(mapa).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max = top[0]?.[1]||1;
+  const cores=['var(--azul-m)','var(--azul-c)','var(--ouro-d)','#7c3aed','var(--verm)','#059669'];
+  document.getElementById('grafico').innerHTML = top.length
+    ?'<div class="gbar">'+top.map(([n,v],i)=>
+        `<div class="gitem"><div class="glbl" title="${n}">${n}</div><div class="gtrack"><div class="gfill" style="width:${(v/max*100).toFixed(1)}%;background:${cores[i%cores.length]}"></div></div><div class="gval">${fmt(v)}</div></div>`
+      ).join('')+'</div>'
+    :'<div class="vazio">Sem doações ainda.</div>';
+
+  const pm={};
+  lanc.forEach(l=>{ if(!l.mesano)return; if(!pm[l.mesano])pm[l.mesano]={don:0,desp:0};
+    if(l.tipo==='doacao')pm[l.mesano].don+=l.valor;
+    if(l.tipo==='despesa')pm[l.mesano].desp+=l.valor; });
+  const mo = Object.keys(pm).sort().reverse();
+  document.getElementById('tb-resumo').innerHTML = mo.length
+    ?mo.map(m=>{ const{don,desp}=pm[m]; const s=don-desp;
+        return`<tr><td><strong>${fmtM(m)}</strong></td><td style="color:var(--azul-m);font-weight:600">${fmt(don)}</td><td style="color:var(--verm);font-weight:600">${fmt(desp)}</td><td style="color:${s>=0?'var(--azul-m)':'var(--verm)'};font-weight:700">${fmt(s)}</td></tr>`;
+      }).join('')
+    :'<tr><td colspan="4" class="vazio">Sem dados.</td></tr>';
+}
+
+function rMensal() {
+  const mes   = document.getElementById('fmes-m')?.value||'';
+  const ano   = document.getElementById('fano-m')?.value||'';
+  const chave = ano&&mes?`${ano}-${mes}`:null;
+  const todos = getLancComMens();
+  const lanc  = chave?todos.filter(l=>l.mesano===chave):todos;
+  const dons  = lanc.filter(l=>l.tipo==='doacao');
+  const desps = lanc.filter(l=>l.tipo==='despesa');
+  const don   = dons.reduce((s,l)=>s+l.valor,0);
+  const desp  = desps.reduce((s,l)=>s+l.valor,0);
+  document.getElementById('m-don').textContent   = fmt(don);
+  document.getElementById('m-desp').textContent  = fmt(desp);
+  document.getElementById('m-saldo').textContent = fmt(don-desp);
+  document.getElementById('m-saldo').style.color = don>=desp?'var(--azul-m)':'var(--verm)';
+  document.getElementById('m-don-s').textContent  = dons.length+' registros';
+  document.getElementById('m-desp-s').textContent = desps.length+' registros';
+  const lbl = chave?fmtM(chave):'Período';
+  document.getElementById('t-don-h').textContent  = `Doações — ${lbl}`;
+  document.getElementById('t-desp-h').textContent = `Despesas — ${lbl}`;
+  document.getElementById('tb-don').innerHTML = dons.length
+    ?dons.map(l=>`<tr><td><strong>${l.nome}</strong></td><td style="color:var(--azul-m);font-weight:600">${fmt(l.valor)}</td><td><span style="font-size:.65rem;color:var(--cinza-3);background:var(--cinza-1);padding:2px 6px;border-radius:10px">${l._v?'Mensalista':'Avulso'}</span></td><td style="color:var(--cinza-3)">${l._v?'-':(l.obs||'-')}</td></tr>`).join('')
+    :'<tr><td colspan="4" class="vazio">Sem doações.</td></tr>';
+  document.getElementById('tb-desp').innerHTML = desps.length
+    ?desps.map(l=>`<tr><td>${l.nome}</td><td style="color:var(--verm);font-weight:600">${fmt(l.valor)}</td><td style="color:var(--cinza-3)">${l.obs||'-'}</td></tr>`).join('')
+    :'<tr><td colspan="3" class="vazio">Sem despesas.</td></tr>';
+}
+
+function rLanc() {
+  const mes  = document.getElementById('fmes-l')?.value||'todos';
+  const ano  = document.getElementById('fano-l')?.value||'todos';
+  const tp   = document.getElementById('ftipo-l')?.value||'todos';
+  let lanc   = [...DB.lancamentos];
+  if(mes!=='todos') lanc=lanc.filter(l=>l.mesano?.split('-')[1]===mes);
+  if(ano!=='todos') lanc=lanc.filter(l=>l.mesano?.startsWith(ano));
+  if(tp!=='todos')  lanc=lanc.filter(l=>l.tipo===tp);
+  document.getElementById('cnt-l').textContent = `${lanc.length} registro(s)`;
+  document.getElementById('tb-lanc').innerHTML = lanc.length
+    ?lanc.map(l=>`<tr><td>${fmtM(l.mesano)}</td><td><span class="tag ${l.tipo==='doacao'?'tag-d':'tag-e'}">${l.tipo==='doacao'?'Doação':'Despesa'}</span></td><td><strong>${l.nome}</strong></td><td style="font-weight:700;color:${l.tipo==='doacao'?'var(--azul-m)':'var(--verm)'}">${fmt(l.valor)}</td><td><button class="bdel" onclick="remover('${l.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></td></tr>`).join('')
+    :'<tr><td colspan="5" class="vazio">Nenhum lançamento.</td></tr>';
+}
+
+function rMens() {
+  const ano  = parseInt(document.getElementById('fano-mens')?.value)||new Date().getFullYear();
+  const lista= DB.mensalistas.filter(m=>m.ano===ano);
+  const grid = document.getElementById('grid-mens');
+  if(!lista.length){ grid.innerHTML='<div class="twrap" style="grid-column:1/-1"><div class="vazio">Nenhum mensalista para este ano.</div></div>'; return; }
+  grid.innerHTML = lista.map(m=>{
+    const ms=mesesMens(m.id); const pg=ms.length; const tot=m.tipo==='F'?pg*(m.valor||0):0;
+    return`<div class="mcard ${m.tipo==='I'?'irr':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="mnome">${m.nome}</div><div class="minfo">${m.tipo==='F'?`Fixo · R$ ${(m.valor||0).toFixed(2).replace('.',',')} /mês`:'Irregular'}</div></div>
+        <button class="bdel" onclick="delMens('${m.id}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="mgrades">${ML.map((mes,i)=>`<button class="mbtn ${ms.includes(i)?'pg':''}" onclick="toggleMes('${m.id}',${i})">${mes}</button>`).join('')}</div>
+      <div class="mtotal">${pg} ${pg===1?'mês pago':'meses pagos'}${m.tipo==='F'&&tot>0?' · '+fmt(tot):''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){ rDash(); rMensal(); rLanc(); rMens(); }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+setTipo('doacao');
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
